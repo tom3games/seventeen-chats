@@ -25,7 +25,7 @@ body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;font-f
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 img{-webkit-user-drag:none;user-select:none}
 a{-webkit-tap-highlight-color:transparent}
-.view{position:fixed;inset:0;height:100svh;overflow:hidden;display:flex;justify-content:center}
+.view{position:fixed;inset:0;overflow:hidden;display:flex;justify-content:center}
 .phone{position:relative;width:100%;max-width:480px;height:100%;overflow:hidden;display:flex;flex-direction:column}
 
 /* ロード: 通知が積もって、ひとつずつ既読になる */
@@ -80,7 +80,10 @@ a{-webkit-tap-highlight-color:transparent}
 .tName h1 b{font-weight:400;color:#ffd36b}
 .tName p{font:16px var(--hand);color:#fff3dc;margin-top:4px;text-shadow:0 1px 4px #000}
 .tBtns{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;margin-top:2svh;width:100%}
-#bStart{width:min(84vw,320px);min-height:56px;border-radius:28px;background:var(--or);color:#fff;font:400 20px var(--pop);box-shadow:0 5px 0 #7d2f14,0 10px 22px rgba(0,0,0,.4)}
+.startRow{display:flex;gap:10px;align-items:center;justify-content:center;width:100%}
+#bHow{flex:0 0 56px;width:56px;height:56px;border-radius:50%;background:rgba(255,243,220,.14);border:1.5px solid rgba(255,243,220,.6);color:#fff3dc;display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.35)}
+#bHow svg{width:26px;height:26px;stroke:currentColor;fill:none;stroke-width:2.4;stroke-linecap:round}
+#bStart{width:min(calc(84vw - 66px),254px);min-height:56px;border-radius:28px;background:var(--or);color:#fff;font:400 20px var(--pop);box-shadow:0 5px 0 #7d2f14,0 10px 22px rgba(0,0,0,.4)}
 #bStart:active{transform:translateY(3px);box-shadow:0 2px 0 #7d2f14}
 .tLinks{display:flex;gap:16px;align-items:center}
 .tLinks button,.tLinks span{min-height:40px;padding:0 8px;color:#fff3dc;font:15px var(--hand);text-shadow:0 1px 3px rgba(0,0,0,.7);display:flex;align-items:center}
@@ -268,7 +271,8 @@ a{-webkit-tap-highlight-color:transparent}
 #howBody small{margin-top:auto;font-size:10.5px;line-height:1.45;color:#c9b597}
 #howClose{flex:none;min-height:48px;border-radius:24px;background:rgba(255,243,220,.12);border:1px solid rgba(255,243,220,.4);font-weight:700;color:#fff3dc}
 @media (max-height:430px){#eStamp{font-size:24px;margin:2px 0;border-width:3px}#eBest,#eSpan,.endList h3{display:none}#eTitle{font-size:15px}#eCause{font-size:13px}.erow button{min-height:36px}.endBtns{padding-top:4px;gap:4px}#tmSupport{margin-top:4px!important;min-height:34px!important}}
-@media (max-height:700px){.lkTime{font-size:50px}.ntf{padding:6px 10px}.ntf img{width:30px;height:30px}.tName h1{font-size:38px}#bStart{min-height:50px}.chips{min-height:calc(166px + var(--bot));gap:5px}.chip{min-height:45px}#eStamp{font-size:32px}}
+@media (max-height:700px){.lkTime{font-size:50px}.ntf{padding:6px 10px}.ntf img{width:30px;height:30px}.tName h1{font-size:38px}#bStart{min-height:50px}#bHow{flex-basis:50px;width:50px;height:50px}#vTitle .lkDate{display:none}#vTitle .tName p{display:none}.chips{min-height:calc(166px + var(--bot));gap:5px}.chip{min-height:45px}#eStamp{font-size:32px}}
+@media (max-height:640px){#vTitle .lkTime{font-size:40px}#vTitle .tName h1{font-size:32px}#vTitle .stack{margin-top:1svh}}
 </style>
 </head>
 <body>
@@ -286,7 +290,7 @@ a{-webkit-tap-highlight-color:transparent}
       <div class="lkTime">21:00</div><div class="lkDate" id="lkDate"></div>
       <div class="stack" id="stack"></div>
       <div class="tName"><h1 id="tTitle"></h1><p id="tSub"></p></div>
-      <div class="tBtns"><button id="bStart"></button><div class="tLinks"><button id="bHow"></button><span id="tBest"></span></div></div>
+      <div class="tBtns"><div class="startRow"><button id="bStart"></button><button id="bHow" aria-label="遊び方"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.2 9.2a2.9 2.9 0 1 1 4.4 2.5c-1 .6-1.6 1.2-1.6 2.3M12 17.6v.2"/></svg></button></div><div class="tLinks"><span id="tBest"></span></div></div>
     </div>
   </div>
 </main>

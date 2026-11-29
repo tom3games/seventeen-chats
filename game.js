@@ -437,7 +437,7 @@
     const u = U()
     document.documentElement.lang = lang
     $('#tTitle').innerHTML = lang === 'ja' ? '<b>17</b>股トーク' : '<b>17</b> Chats'
-    $('#tSub').textContent = u.sub; $('#bStart').textContent = u.start; $('#bHow').textContent = u.how
+    $('#tSub').textContent = u.sub; $('#bStart').textContent = u.start; $('#bHow').setAttribute('aria-label', u.how)
     $('#tBest').textContent = best ? u.best(best) : ''
     $('#lkDate').textContent = lang === 'ja' ? '金曜日 21:00' : 'Friday 9:00 PM'
     $('#hTalk').textContent = u.talk
