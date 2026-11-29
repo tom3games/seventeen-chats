@@ -441,7 +441,7 @@
     $('#tBest').textContent = best ? u.best(best) : ''
     $('#lkDate').textContent = lang === 'ja' ? '金曜日 21:00' : 'Friday 9:00 PM'
     $('#hTalk').textContent = u.talk
-    $('#bSave').textContent = u.save; $('#bPost').textContent = u.post; $('#bAgain').textContent = u.again; $('#bTitle').textContent = u.toTitle
+    $('#bPost').textContent = u.post; $('#bAgain').textContent = u.again; $('#bTitle').setAttribute('aria-label', u.toTitle)
     $('#bOrig').innerHTML = `${esc(u.toOrig)} <b>${esc(u.orig)}</b>`
     $('#bLang').textContent = lang === 'ja' ? 'EN' : 'JA'
     $('#howH').textContent = u.howH; $('#howClose').textContent = u.back
@@ -471,7 +471,6 @@
   on('#bLang', () => { lang = lang === 'ja' ? 'en' : 'ja'; store.set('sc_lang', lang); setTexts(); if (!$('#vEnd').hidden && g) showEndTexts() })
   function showEndTexts() { const L = lastLines(); $('#eList').innerHTML = endRows(L); fitEndList(L.length); const u = U(); $('#eStamp').textContent = u.titleOf(g.peak); $('#eTitle').textContent = tx(Core.title(g.peak)); $('#eCause').textContent = causeText(); $('#eBest').textContent = u.best(best); $('#eTop').textContent = u.endTop; drawCard() }
   on('#bMute', () => { Snd.init(); Snd.setMute(!Snd.muted); store.set('sc_mute', Snd.muted ? '1' : '0'); muteIcon() })
-  on('#bSave', () => { window.TM && TM.share('save'); $('#card').toBlob(b => { const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'seventeen-chats.png'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 3000) }) })
   on('#bPost', () => {
     window.TM && TM.share('x'); const u = U()
     open('https://x.com/intent/post?text=' + encodeURIComponent(u.postText(g.peak, tx(Core.title(g.peak)))) + '&url=' + encodeURIComponent(URLP), '_blank')

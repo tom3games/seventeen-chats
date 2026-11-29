@@ -247,9 +247,11 @@ a{-webkit-tap-highlight-color:transparent}
 #eMore{flex:none;font-size:11px;color:#c9b597;text-align:right;margin-top:2px}
 .endBtns{position:relative;flex:none;display:flex;flex-direction:column;gap:6px;padding:8px 10px 0;width:100%;max-width:440px;align-self:center}
 .erow{display:flex;gap:6px}
+.homeIcon{position:fixed;z-index:60;top:calc(env(safe-area-inset-top) + 26px);left:max(6px,calc(50vw - 234px));width:44px;height:40px;padding:0;border-radius:19px;border:0;background:rgba(29,20,14,.55);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.homeIcon svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .erow button{flex:1;min-height:44px;border-radius:22px;background:rgba(255,243,220,.1);border:1px solid rgba(255,243,220,.45);color:#fff3dc;font-weight:700;font-size:14px}
 #bAgain{background:var(--or);border:0;font:400 17px var(--pop)}
-.endFoot{position:relative;flex:none;display:flex;flex-direction:column;align-items:center;padding:2px 10px calc(6px + var(--bot))}
+.endFoot{position:relative;flex:none;display:flex;flex-direction:column;align-items:center;padding:34px 10px calc(6px + var(--bot))}
 #bOrig{display:inline-flex;align-items:center;min-height:34px;color:#fff3dc;font-size:13px;text-decoration:none;gap:6px}
 #bOrig b{color:#ffd36b;text-decoration:underline;text-underline-offset:3px}
 #card{position:absolute;left:-9999px;top:0;width:1080px;height:1350px}
@@ -316,11 +318,12 @@ a{-webkit-tap-highlight-color:transparent}
 
 <main id="vEnd" class="view" hidden>
   <div class="phone">
+    <button id="bTitle" class="homeIcon" aria-label="タイトルへ"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7M6 10v10h12V10"/></svg></button>
     <div class="status"><span class="clk" id="clk3">21:00</span><span class="rt"><span class="bars"><i class="off"></i><i class="off"></i><i class="off"></i></span><span class="batt"><i></i></span></span></div>
     <div class="endTop"><span id="eSpan"></span><div id="eStamp"></div><div id="eTitle"></div><div id="eCause"></div><div id="eBest"></div></div>
     <div class="endList"><h3 id="eTop"></h3><div id="eList"></div><div id="eMore"></div></div>
-    <div class="endBtns"><div class="erow"><button id="bSave"></button><button id="bPost"></button></div><div class="erow"><button id="bAgain"></button><button id="bTitle"></button></div></div>
-    <div class="endFoot" data-home-slot><a id="bOrig" href="https://tom3games.com/play/jibun-migaki/" target="_blank" rel="noopener"></a></div>
+    <div class="endBtns"><div class="erow"><button id="bAgain"></button><button id="bPost"></button></div></div>
+    <div class="endFoot"><a id="bOrig" href="https://tom3games.com/play/jibun-migaki/" target="_blank" rel="noopener"></a></div>
   </div>
   <canvas id="card" width="1080" height="1350"></canvas>
 </main>
@@ -356,7 +359,7 @@ a{-webkit-tap-highlight-color:transparent}
 <script src="data.js?v=2"></script>
 <script src="stamps.js?v=1"></script>
 <script src="core.js?v=2"></script>
-<script src="game.js?v=2"></script>
+<script src="game.js?v=3"></script>
 <script src="support.js?v=2" data-ja="缶コーヒー" data-en="a can of coffee"></script>
 </body>
 </html>
