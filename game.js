@@ -441,7 +441,7 @@
     $('#tBest').textContent = best ? u.best(best) : ''
     $('#lkDate').textContent = lang === 'ja' ? '金曜日 21:00' : 'Friday 9:00 PM'
     $('#hTalk').textContent = u.talk
-    $('#bPost').textContent = u.post; $('#bAgain').textContent = u.again; $('#bTitle').setAttribute('aria-label', u.toTitle)
+    $('#bPost').setAttribute('aria-label', u.post); $('#bAgain').textContent = u.again; $('#bTitle').setAttribute('aria-label', u.toTitle)
     $('#bOrig').innerHTML = `${esc(u.toOrig)} <b>${esc(u.orig)}</b>`
     $('#bLang').textContent = lang === 'ja' ? 'EN' : 'JA'
     $('#howH').textContent = u.howH; $('#howClose').textContent = u.back

@@ -247,6 +247,8 @@ a{-webkit-tap-highlight-color:transparent}
 #eMore{flex:none;font-size:11px;color:#c9b597;text-align:right;margin-top:2px}
 .endBtns{position:relative;flex:none;display:flex;flex-direction:column;gap:6px;padding:8px 10px 0;width:100%;max-width:440px;align-self:center}
 .erow{display:flex;gap:6px}
+#bPost{flex:0 0 44px!important;width:44px;align-self:stretch;padding:0;display:flex;align-items:center;justify-content:center}
+#bPost svg{width:22px;height:22px;fill:#fff}
 .homeIcon{position:fixed;z-index:60;top:calc(env(safe-area-inset-top) + 26px);left:max(6px,calc(50vw - 234px));width:44px;height:40px;padding:0;border-radius:19px;border:0;background:rgba(29,20,14,.55);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer}
 .homeIcon svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .erow button{flex:1;min-height:44px;border-radius:22px;background:rgba(255,243,220,.1);border:1px solid rgba(255,243,220,.45);color:#fff3dc;font-weight:700;font-size:14px}
@@ -322,7 +324,7 @@ a{-webkit-tap-highlight-color:transparent}
     <div class="status"><span class="clk" id="clk3">21:00</span><span class="rt"><span class="bars"><i class="off"></i><i class="off"></i><i class="off"></i></span><span class="batt"><i></i></span></span></div>
     <div class="endTop"><span id="eSpan"></span><div id="eStamp"></div><div id="eTitle"></div><div id="eCause"></div><div id="eBest"></div></div>
     <div class="endList"><h3 id="eTop"></h3><div id="eList"></div><div id="eMore"></div></div>
-    <div class="endBtns"><div class="erow"><button id="bAgain"></button><button id="bPost"></button></div></div>
+    <div class="endBtns"><div class="erow"><button id="bAgain"></button><button id="bPost" aria-label="Xでポスト"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.24 2.25h3.31l-7.23 8.26 8.5 11.24h-6.65l-5.21-6.82-5.97 6.82H1.68l7.73-8.84L1.25 2.25h6.83l4.71 6.23zm-1.16 17.52h1.83L7.08 4.13H5.12z"/></svg></button></div></div>
     <div class="endFoot"><a id="bOrig" href="https://tom3games.com/play/jibun-migaki/" target="_blank" rel="noopener"></a></div>
   </div>
   <canvas id="card" width="1080" height="1350"></canvas>
@@ -359,7 +361,7 @@ a{-webkit-tap-highlight-color:transparent}
 <script src="data.js?v=2"></script>
 <script src="stamps.js?v=1"></script>
 <script src="core.js?v=2"></script>
-<script src="game.js?v=3"></script>
+<script src="game.js?v=4"></script>
 <script src="support.js?v=2" data-ja="缶コーヒー" data-en="a can of coffee"></script>
 </body>
 </html>
