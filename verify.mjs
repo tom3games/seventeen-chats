@@ -313,7 +313,7 @@ await t('音: 鳴らす操作をした後も実際には無音（Chromium）・�
 })
 await t('英語: 切り替えると画面の言葉が英語になる', async () => {
   const q = await open(browser)
-  await q.click('#bLang')
+  await q.click('#bLang'); await q.click('#langMenu [data-l="en"]')
   const a = await q.evaluate(() => ({ start: document.querySelector('#bStart').textContent, title: document.querySelector('#tTitle').textContent }))
   await begin(q, 91); await grow(q, 3); await q.waitForTimeout(100)
   const b = await q.evaluate(() => ({ head: document.querySelector('#hTalk').textContent, score: document.querySelector('#score').textContent, rows: [...document.querySelectorAll('.row:not([hidden]) .mid')].map(e => e.textContent).join('|') }))
@@ -353,6 +353,39 @@ for (const [w, h, name] of SIZES) {
   await t(`${name}: はみ出し・エラーなし`, async () => { expect(lo.sw <= lo.W && !lo.bad.length && eo.sw <= eo.W && !eo.bad.length && !q.errs.length, { lo, eo, e: q.errs }) })
   await q.close()
 }
+// ---- 韓国語（2026-12-02）
+for (const [w, h, name] of [[360, 640, 'ko360'], [390, 844, 'ko390']]) {
+  const q = await open(browser, { viewport: { width: w, height: h }, locale: 'ko-KR' }, '?lang=ko')
+  const JPX = async n => { const m = (await q.evaluate(() => document.body.innerText)).match(/.{0,8}[ぁ-んァ-ヶ一-龠「」（）].{0,8}/g); await t(`韓国語 ${name} ${n}: かな・漢字が残らない`, async () => { expect(!m, (m || []).slice(0, 4).join(' / ')) }) }
+  const views = {}
+  await q.waitForTimeout(700)
+  await JPX('title'); views.title = await fit(q); await q.screenshot({ path: `${ROOT}/shots/ko-${name}-title.png` })
+  await q.click('#bHow'); views.how = await fit(q); await q.click('#howClose')
+  await begin(q, 101); await grow(q, 17); await q.evaluate(() => { const g = __sc.g; g.nextGroupAt = g.t + 0.05; for (let i = 0; i < 300 && !g.group; i++) __sc.step(1) })
+  await JPX('list17'); views.list17 = await fit(q); const lo = await overflow(q); await q.screenshot({ path: `${ROOT}/shots/ko-${name}-list.png` })
+  await q.evaluate(() => { const g = __sc.g; const i = g.order.findIndex(id => id !== 'grp' && g.L[id].pend); document.querySelectorAll('.row')[Math.max(0, i)].click(); __sc.step(2) })
+  await q.waitForTimeout(250); await JPX('room'); views.room = await fit(q); await q.screenshot({ path: `${ROOT}/shots/ko-${name}-room.png` })
+  await q.evaluate(() => { document.querySelector('#rBack').click(); __sc.step(1); const g = __sc.g; const i = g.order.indexOf('grp'); if (i >= 0) document.querySelectorAll('.row')[i].click(); __sc.step(1) })
+  await q.waitForTimeout(250); await JPX('group'); views.group = await fit(q); await q.screenshot({ path: `${ROOT}/shots/ko-${name}-group.png` })
+  await q.evaluate(() => { const g = __sc.g; for (let k = 0; k < 40000 && !g.over; k++) __sc.step(1); __sc.pause(false) })
+  await q.waitForFunction(() => window.__sc.cardDrawn, null, { timeout: 8000 }); await q.waitForTimeout(700)
+  await JPX('end'); views.end = await fit(q); const eo = await overflow(q); await q.screenshot({ path: `${ROOT}/shots/ko-${name}-end.png` })
+  for (const [v, r] of Object.entries(views)) await t(`韓国語 一画面に収まる ${name} ${w}x${h} ${v}`, async () => { expect(!r.over.length, r) })
+  await t(`韓国語 ${name}: はみ出し・エラーなし`, async () => { expect(lo.sw <= lo.W && !lo.bad.length && eo.sw <= eo.W && !eo.bad.length && !q.errs.length, { lo, eo, e: q.errs }) })
+  await q.close()
+}
+await t('韓国語: 言語ボタンで3つから選べる・外を押すと閉じる・ko-KR の端末は韓国語・en は英語・辞書に抜けなし', async () => {
+  const q = await open(browser, { locale: 'ja-JP' }, '?lang=ko')
+  const l0 = await q.evaluate(() => [document.documentElement.lang, document.querySelector('#bLang').textContent, document.querySelector('#bStart').textContent])
+  const seq = []
+  for (const l of ['ja', 'en', 'ko']) { await q.click('#bLang'); const o = await q.evaluate(() => !document.querySelector('#langMenu').hidden); await q.click(`#langMenu [data-l="${l}"]`); seq.push(await q.evaluate(() => document.documentElement.lang) + (o ? '' : '-menu-not-open')) }
+  await q.click('#bLang'); await q.click('#bStart'); const c = await q.evaluate(() => [document.querySelector('#langMenu').hidden, !!document.querySelector('#vTitle') && !document.querySelector('#vTitle').hidden])
+  const miss = await q.evaluate(() => { const m = new Set(), jp = /[ぁ-んァ-ヶ一-龠]/; const walk = (o, d = 0) => { if (d > 14 || o == null || typeof o === 'string') return; if (Array.isArray(o)) { if (o.length >= 2 && typeof o[0] === 'string' && typeof o[1] === 'string' && jp.test(o[0]) && !jp.test(o[1])) { if (!SCKO[o[0]]) m.add(o[0]) } o.forEach(x => walk(x, d + 1)); return } if (typeof o.ja === 'string' && typeof o.en === 'string' && jp.test(o.ja)) { if (!SCKO[o.ja]) m.add(o.ja); return } if (Array.isArray(o.ja)) { o.ja.forEach(x => jp.test(x) && !SCKO[x] && m.add(x)); return } for (const k in o) { if (k === 'UI') continue; walk(o[k], d + 1) } }; walk(D); return [...m].slice(0, 5) })
+  await q.close()
+  const a = await open(browser, { locale: 'ko-KR' }), b = await open(browser, { locale: 'en-US' })
+  const r = [await a.evaluate(() => document.documentElement.lang), await b.evaluate(() => document.documentElement.lang)]; await a.close(); await b.close()
+  expect(l0[0] === 'ko' && l0[1] === '한국' && l0[2] === '톡 열기' && seq.join() === 'ja,en,ko' && c[0] && c[1] && r.join() === 'ko,en' && miss.length === 0, JSON.stringify([l0, seq, c, r, miss]))
+})
 await browser.close()
 
 // ---- WebKit（iPhone 相当）でタッチの通し
@@ -375,6 +408,14 @@ await t('WebKit: 何もしない通しで結果まで行ける', async () => {
   await wp.screenshot({ path: `${ROOT}/shots/v-webkit-end.png` })
 })
 await t('WebKit: エラーなし', async () => { expect(wp.errs.length === 0, wp.errs.join('|')) })
+const wkb = await open(wb, { isMobile: true, hasTouch: true, deviceScaleFactor: 2, locale: 'ko-KR' }, '?lang=ko')
+await t('WebKit 韓国語: 開始→何もしない通しで結果まで・かな漢字が残らない・エラーなし', async () => {
+  await wkb.tap('#bStart'); await wkb.evaluate(() => { const g = __sc.g; for (let k = 0; k < 6000 && !g.over; k++) __sc.step(1); __sc.pause(false) })
+  await wkb.waitForFunction(() => window.__sc.cardDrawn, null, { timeout: 8000 })
+  await wkb.screenshot({ path: `${ROOT}/shots/ko-webkit-end.png` })
+  const m = (await wkb.evaluate(() => document.body.innerText)).match(/.{0,8}[ぁ-んァ-ヶ一-龠「」（）].{0,8}/g)
+  expect(!m && wkb.errs.length === 0, JSON.stringify([m, wkb.errs.slice(0, 2)]))
+})
 await wb.close()
 server.kill()
 console.log(results.join('\n'))

@@ -3,8 +3,14 @@
   window.__jsUp = true
   const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)]
   const store = { get(k) { try { return localStorage.getItem(k) } catch (e) { return null } }, set(k, v) { try { localStorage.setItem(k, v) } catch (e) {} } }
-  let lang = store.get('sc_lang') || ((navigator.language || 'ja').startsWith('ja') ? 'ja' : 'en')
-  const U = () => D.UI[lang], tx = o => (o ? (o[lang] ?? o.ja) : '')
+  // 言語: ?lang=ko|en|ja → 保存値 → 端末の言語（ja→ja、ko→ko、他は en）
+  const LANGS = ['ja', 'en', 'ko'], LANG_LABEL = { ja: 'JA', en: 'EN', ko: '한국' }
+  const qLang = (new URLSearchParams(location.search).get('lang') || '').slice(0, 2)
+  let lang = LANGS.includes(qLang) ? qLang : LANGS.includes(store.get('sc_lang')) ? store.get('sc_lang') : (n => n.startsWith('ja') ? 'ja' : n.startsWith('ko') ? 'ko' : 'en')(navigator.language || 'ja')
+  // 韓国語は ko.js の辞書（日本語の文がキー）。無い文は英語
+  const U = () => D.UI[lang], tx = o => (o ? (lang === 'ko' ? (SCKO[o.ja] ?? o.en ?? o.ja) : (o[lang] ?? o.ja)) : '')
+  const t3 = (ja, en, ko) => lang === 'ja' ? ja : lang === 'ko' ? ko : en
+  const tk = a => lang === 'ja' ? a[0] : lang === 'ko' ? (SCKO[a[0]] ?? a[1]) : a[1]
   const URLP = 'https://tom3games.com/play/seventeen-chats/'
   const V = 'v=1'
   const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]))
@@ -34,15 +40,15 @@
   const norm = tok => (Array.isArray(tok) && typeof tok[0] === 'string' && tok[0][0] === '@' ? tok[0] : tok)
   function tokText(tok) {
     tok = norm(tok)
-    if (Array.isArray(tok)) return lang === 'ja' ? tok[0] : tok[1]
-    if (tok.startsWith('st:')) return lang === 'ja' ? 'スタンプ' : 'Sticker'
-    if (tok === '@ph' || tok.startsWith('@pic')) return lang === 'ja' ? '写真' : 'Photo'
-    if (tok.startsWith('@v')) return lang === 'ja' ? 'ボイスメッセージ' : 'Voice message'
+    if (Array.isArray(tok)) return tk(tok)
+    if (tok.startsWith('st:')) return t3('スタンプ', 'Sticker', '스티커')
+    if (tok === '@ph' || tok.startsWith('@pic')) return t3('写真', 'Photo', '사진')
+    if (tok.startsWith('@v')) return t3('ボイスメッセージ', 'Voice message', '음성 메시지')
     return ''
   }
   function tokBody(tok, id) {
     tok = norm(tok)
-    if (Array.isArray(tok)) return `<div class="bb">${esc(lang === 'ja' ? tok[0] : tok[1])}</div>`
+    if (Array.isArray(tok)) return `<div class="bb">${esc(tk(tok))}</div>`
     if (tok.startsWith('st:')) return `<div class="st"><svg viewBox="0 0 100 100">${STAMPS[tok.slice(3)] || ''}</svg></div>`
     if (tok === '@ph') return `<div class="ph"><img src="${photo(id)}" alt=""></div>`
     if (tok.startsWith('@pic:')) return `<div class="pic"><svg viewBox="0 0 100 100">${STAMPS[tok.slice(5)] || ''}</svg></div>`
@@ -51,7 +57,7 @@
   }
   function chipHTML(tok) {
     tok = norm(tok)
-    if (typeof tok === 'string' && tok.startsWith('st:')) return `<svg viewBox="0 0 100 100" aria-hidden="true">${STAMPS[tok.slice(3)] || ''}</svg><span>${esc(lang === 'ja' ? 'スタンプ' : 'Sticker')}</span>`
+    if (typeof tok === 'string' && tok.startsWith('st:')) return `<svg viewBox="0 0 100 100" aria-hidden="true">${STAMPS[tok.slice(3)] || ''}</svg><span>${esc(t3('スタンプ', 'Sticker', '스티커'))}</span>`
     return esc(tokText(tok))
   }
   const clock = t => { const m = 21 * 60 + Math.floor(t / 2); return `${Math.floor(m / 60) % 24}:${String(m % 60).padStart(2, '0')}` }
@@ -142,7 +148,7 @@
         const ring = el.querySelector('.ring')
         if (fresh || !ring.firstChild || ring.firstChild.className) { ring.innerHTML = `<img src="${face(id)}" alt="">`; ring.style.background = '' }
         el.querySelector('.mid b').innerHTML = `${esc(tx(P(id).name))}<small>${esc(tx(P(id).tag))}</small>`
-        el.querySelector('.mid span').textContent = last ? (last.w === 'y' ? (lang === 'ja' ? 'あなた: ' : 'You: ') : '') + tokText(last.x) : U().newFriend
+        el.querySelector('.mid span').textContent = last ? (last.w === 'y' ? t3('あなた: ', 'You: ', '나: ') : '') + tokText(last.x) : U().newFriend
         el.querySelector('.side small').textContent = last ? clock(last.at) : ''
         el.querySelector('.badge').textContent = lv.unread ? String(lv.unread) : ''
         const old = el.querySelector('.ign'); if (old) old.remove()
@@ -227,7 +233,7 @@
     const ck = rc ? rc.target + ':' + g.L[rc.target].pend.n + lang : 'none' + lang
     if (chips._k !== ck) {
       chips._k = ck
-      chips.innerHTML = rc ? rc.choices.map((c, i) => `<button class="chip" data-i="${i}">${chipHTML(c.tok)}</button>`).join('') : `<span class="none">${lang === 'ja' ? '……' : '...'}</span>`
+      chips.innerHTML = rc ? rc.choices.map((c, i) => `<button class="chip" data-i="${i}">${chipHTML(c.tok)}</button>`).join('') : `<span class="none">${lang === 'en' ? '...' : '……'}</span>`
       if (tut.step === 2 && rc && !rc.wrong) {
         const okI = rc.choices.findIndex(c => c.ok), el = chips.children[okI]
         el.classList.add('tut'); tip(U().tutPick, true); setTimeout(() => { if (ui.room && !ui.closeAt) pointAt(el) }, 220)
@@ -382,12 +388,12 @@
     box.style.gridTemplateColumns = `repeat(${cols},minmax(0,1fr))`; box.style.setProperty('--er', rh + 'px')
     const per = Math.max(1, Math.floor((H + 3) / (rh + 3)) * cols)
     $$('#eList .er').forEach((el, i) => { el.hidden = i >= per; el.classList.toggle('small', rh < 32) })
-    $('#eMore').textContent = n > per ? (lang === 'ja' ? `ほか${n - per}人` : `+${n - per} more`) : ''
+    $('#eMore').textContent = n > per ? t3(`ほか${n - per}人`, `+${n - per} more`, `외 ${n - per}명`) : ''
   }
   const loadImg = src => new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = src })
   async function drawCard() {
     const c = $('#card'), x = c.getContext('2d'), u = U(), W = 1080, H = 1350, n = g.peak
-    const POP = '"RocknRoll One", "Hiragino Sans", sans-serif', HAND = '"Yusei Magic", "Hiragino Maru Gothic ProN", sans-serif', SANS = '"Hiragino Sans", "Noto Sans JP", sans-serif'
+    const POP = '"RocknRoll One", "Gothic A1", "Hiragino Sans", "Apple SD Gothic Neo", sans-serif', HAND = '"Yusei Magic", "Gothic A1", "Hiragino Maru Gothic ProN", "Apple SD Gothic Neo", sans-serif', SANS = '"Hiragino Sans", "Gothic A1", "Noto Sans JP", "Apple SD Gothic Neo", sans-serif'
     try { await document.fonts.load(`40px ${POP}`); await document.fonts.load(`40px ${HAND}`) } catch (e) {}
     const L = lastLines(), imgs = await Promise.all(L.map(l => loadImg(face(l.id))))
     const sts = await Promise.all(L.map(l => l.tok && isSt(l.tok) ? loadImg('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="200" height="200">${STAMPS[stName(l.tok)] || ''}</svg>`)) : null))
@@ -431,19 +437,20 @@
     box.innerHTML = ids.slice(0, fitN).map((id, i) => {
       const m = P(id).msgs[0]
       return `<div class="ntf" style="animation-delay:${0.15 + i * 0.35}s"><img src="${face(id)}" alt=""><div><b>${esc(tx(P(id).name))}<small>${u.app}</small></b><span>${esc(tokText(m[0][0] === '@' ? m[0] : [m[0], m[1]]))}</span></div></div>`
-    }).join('') + `<div class="ntf more" style="animation-delay:${0.15 + fitN * 0.35}s">${lang === 'ja' ? `ほか${17 - fitN}人から未読` : `${17 - fitN} more unread`}</div>`
+    }).join('') + `<div class="ntf more" style="animation-delay:${0.15 + fitN * 0.35}s">${t3(`ほか${17 - fitN}人から未読`, `${17 - fitN} more unread`, `외 ${17 - fitN}명에게서 안 읽음`)}</div>`
   }
   function setTexts() {
     const u = U()
     document.documentElement.lang = lang
-    $('#tTitle').innerHTML = lang === 'ja' ? '<b>17</b>股トーク' : '<b>17</b> Chats'
+    $('#tTitle').innerHTML = t3('<b>17</b>股トーク', '<b>17</b> Chats', '<b>17</b>다리 톡')
+    if (lang === 'ko' && document.fonts && document.fonts.load) ['400 30px "Gothic A1"', '600 30px "Gothic A1"', '900 30px "Gothic A1"'].forEach(f => document.fonts.load(f, '가').catch(() => {}))
     $('#tSub').textContent = u.sub; $('#bStart').textContent = u.start; $('#bHow').setAttribute('aria-label', u.how)
     $('#tBest').textContent = best ? u.best(best) : ''
-    $('#lkDate').textContent = lang === 'ja' ? '金曜日 21:00' : 'Friday 9:00 PM'
+    $('#lkDate').textContent = t3('金曜日 21:00', 'Friday 9:00 PM', '금요일 21:00')
     $('#hTalk').textContent = u.talk
     $('#bPost').setAttribute('aria-label', u.post); $('#bAgain').textContent = u.again; $('#bTitle').setAttribute('aria-label', u.toTitle)
     $('#bOrig').innerHTML = `${esc(u.toOrig)} <b>${esc(u.orig)}</b>`
-    $('#bLang').textContent = lang === 'ja' ? 'EN' : 'JA'
+    $('#bLang').innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" style="width:14px;height:14px;margin-right:3px;fill:none;stroke:currentColor;stroke-width:2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18"/></svg>' + LANG_LABEL[lang]; document.querySelectorAll('#langMenu [data-l]').forEach(b => b.setAttribute('aria-checked', String(b.dataset.l === lang)))
     $('#howH').textContent = u.howH; $('#howClose').textContent = u.back
     $('#howBody').innerHTML = u.howBody.map(s => `<p>${esc(s)}</p>`).join('') + `<p><b>${esc(u.howGroup)}</b></p><p>${esc(u.howBars)}</p><small>${esc(u.credits)}</small>`
     $('#loadTxt').textContent = u.load
@@ -468,7 +475,11 @@
   }
   on('#bAgain', () => { start() })
   on('#bTitle', () => { show('vTitle'); setTexts(); titleStack() })
-  on('#bLang', () => { lang = lang === 'ja' ? 'en' : 'ja'; store.set('sc_lang', lang); setTexts(); if (!$('#vEnd').hidden && g) showEndTexts() })
+  // 言語: ボタンで3つの一覧を開いて選ぶ。外を押すと閉じ、その1回は下に通さない
+  const langMenu = open => { $('#langMenu').hidden = !open; $('#bLang').setAttribute('aria-expanded', String(open)) }
+  $('#bLang').addEventListener('click', e => { e.stopPropagation(); langMenu($('#langMenu').hidden) })
+  document.querySelectorAll('#langMenu [data-l]').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); lang = b.dataset.l; store.set('sc_lang', lang); langMenu(false); setTexts(); if (!$('#vEnd').hidden && g) showEndTexts() }))
+  document.addEventListener('click', e => { if ($('#langMenu').hidden || e.target.closest('#langMenu,#bLang')) return; langMenu(false); e.preventDefault(); e.stopPropagation() }, true)
   function showEndTexts() { const L = lastLines(); $('#eList').innerHTML = endRows(L); fitEndList(L.length); const u = U(); $('#eStamp').textContent = u.titleOf(g.peak); $('#eTitle').textContent = tx(Core.title(g.peak)); $('#eCause').textContent = causeText(); $('#eBest').textContent = u.best(best); $('#eTop').textContent = u.endTop; drawCard() }
   on('#bMute', () => { Snd.init(); Snd.setMute(!Snd.muted); store.set('sc_mute', Snd.muted ? '1' : '0'); muteIcon() })
   on('#bPost', () => {
